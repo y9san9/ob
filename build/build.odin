@@ -27,6 +27,8 @@ main :: proc() {
             {"odin run . -collection:deps=deps -vet -strict-style"},
             expect = false,
         )
+    case "setup":
+        setup()
     case "add":
         add()
     case "rm":
@@ -42,8 +44,11 @@ usage :: proc() {
     fmt.println("\t./ob [subcommand]")
     fmt.println("Subcommands:")
     fmt.println("\t* check: odin check")
+    fmt.println("\t* setup: clean build dependencies")
     fmt.println("\t* build: odin build")
     fmt.println("\t* run: odin run")
+    fmt.println("\t* add: pulls a git repo into a deps folder")
+    fmt.println("\t* rm: cleans directory or file in deps folder")
 }
 
 unchecked :: proc(

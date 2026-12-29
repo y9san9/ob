@@ -33,9 +33,9 @@ you need into an existing one.
 
 ## Examples
 
-- Hello World
-- Dependencies
-- Custom Build Dependencies
+- Hello World (This repo itself)
+- [Dependencies](https://github.com/y9san9/ob-deps)
+- [Custom Build Dependencies](https://github.com/y9san9/ob-custom-build)
 
 # Policies
 

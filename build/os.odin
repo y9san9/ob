@@ -31,6 +31,9 @@ Exec_Error :: union {
 try_exec :: proc(
     command: ..Command_Part,
     expect: bool = true,
+    stderr: ^os.File = os.stderr,
+    stdout: ^os.File = os.stdout,
+    stdin: ^os.File = os.stdin,
 ) -> (result: os.Process_State, error: Exec_Error) {
     joined: [dynamic]string
     for part in command {
@@ -55,9 +58,9 @@ try_exec :: proc(
     log.info("$", strings.join(joined[:], sep = " "))
     process := os.process_start({
         command = joined[:],
-        stdin = os.stdin,
-        stderr = os.stderr,
-        stdout = os.stdout,
+        stdin = stdin,
+        stderr = stderr,
+        stdout = stdout,
     }) or_return
     state := os.process_wait(process) or_return
     if expect && state.exit_code != 0 {
@@ -69,9 +72,18 @@ try_exec :: proc(
 exec :: proc(
     command: ..Command_Part,
     expect: bool = true,
+    stderr: ^os.File = os.stderr,
+    stdout: ^os.File = os.stdout,
+    stdin: ^os.File = os.stdin,
     loc := #caller_location,
 ) -> os.Process_State {
-    result, err := try_exec(..command, expect = expect)
+    result, err := try_exec(
+        ..command,
+        expect = expect,
+        stderr = stderr,
+        stdout = stdout,
+        stdin = stdin,
+    )
     if err != nil do unchecked(err, loc = loc)
     return result
 }

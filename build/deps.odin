@@ -27,16 +27,17 @@ add :: proc() {
     command: [dynamic]Command_Part
     append(&command, "git", "clone", options.url)
     destination := destination_from_url(options.url, options.name)
-    if options.name != "" {
-        append(&command, destination)
-    }
+    append(&command, destination)
     if options.tag != "" {
-        append(&command, options.tag)
+        append(&command, "--branch", options.tag)
     }
-    append(&command, "--depth=1")
+    append(&command, "--depth=1", "--recurse-submodules")
     exec(..command[:])
     os.set_working_directory(destination)
-    os.remove_all(".git")
+    f := os.create("UPSTREAM.ob") or_else unchecked()
+    defer os.close(f)
+    exec({"git rev-parse HEAD"}, stdout = f)
+    remove_git_recursive()
     fmt.println("Removed .git folder")
 }
 
@@ -47,6 +48,27 @@ destination_from_url :: proc(
     if len(name) > 0 do return resolve("deps", name)
     split := strings.split(url, sep = "/")
     return resolve("deps", split[len(split) - 1])
+}
+
+remove_git_recursive :: proc() {
+    w := os.walker_create(".")
+    defer os.walker_destroy(&w)
+    for info in os.walker_walk(&w) {
+        if info.name != ".git" do continue
+        if info.type == .Regular {
+            err := os.remove(info.fullpath)
+            if err != nil {
+                unchecked(err, info.fullpath)
+            }
+        }
+        if info.type == .Directory {
+            err := os.remove_all(info.fullpath)
+            if err != nil {
+                unchecked(err, info.fullpath)
+            }
+            os.walker_skip_dir(&w)
+        }
+    }
 }
 
 rm :: proc() {
