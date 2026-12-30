@@ -27,6 +27,11 @@ main :: proc() {
             {"odin run . -collection:deps=deps -vet -strict-style"},
             expect = false,
         )
+    case "test":
+        exec(
+            {"odin test . -collection:deps=deps -vet -strict-style"},
+            expect = false,
+        )
     case "setup":
         setup()
     case "add":
